@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sofort-Angebot – Rinnenheld</title>
+<link rel="stylesheet" href="/assets/styles.css"/>
+</head>
+<body>
+<header class="site">
+  <div class="container header-inner">
+    <div class="logo">
+      <img src="/assets/logo.svg" alt="Rinnenheld Logo" height="36"/>
+      <strong>Rinnenheld</strong>
+    </div>
+    <nav style="margin-left:auto">
+      <a href="/index.html">Start</a>
+      <a href="/leistungen.html">Leistungen</a>
+      <a href="/wartungsvertrag.html">Wartungsvertrag</a>
+      <a href="/ueber-uns.html">Über uns</a>
+      <a class="cta" href="/kontakt.html">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+  <h1>Sofort-Angebot per Foto & Angaben</h1>
+  <div class="grid grid-2">
+    <section class="card">
+      <h2>1) Foto(s) hochladen</h2>
+      <div id="drop" class="drop">Bilder hier ablegen oder klicken</div>
+      <input id="files" type="file" accept="image/*" multiple style="display:none"/>
+      <div id="thumbs" class="thumbs"></div>
+      <p class="muted">Tipp: Hausfront, Detail der Rinne, Fallrohr (1–3 Bilder).</p>
+    </section>
+    <section class="card form">
+      <h2>2) Eckdaten</h2>
+      <label>Rinnenlänge (m)</label><input id="length" type="number" min="4" max="80" step="1" placeholder="z. B. 18"/>
+      <label>Etagen</label><select id="stories"><option value="1">1</option><option value="2">2</option><option value="3">3+</option></select>
+      <label>Verschmutzung</label><select id="debris"><option value="niedrig">niedrig</option><option value="mittel" selected>mittel</option><option value="hoch">hoch</option></select>
+      <label>Laubschutzgitter</label><select id="guard"><option value="nein" selected>nein</option><option value="ja">ja</option></select>
+      <label>Zugänglichkeit</label><select id="access"><option value="normal" selected>normal</option><option value="schwer">erschwert</option></select>
+      <label>PLZ/Ort</label><input id="zip" placeholder="60311 Frankfurt"/>
+      <label>E-Mail</label><input id="email" type="email" placeholder="kunde@example.de"/>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>3) Sofort-Preisvorschau</h2>
+    <p class="muted">Berechnung lokal im Browser – final bestätigt durch unseren Server.</p>
+    <div id="preview" style="font-size:22px;font-weight:800">—</div>
+    <p id="explain" class="muted"></p>
+    <button id="submit" class="btn">📨 Angebot anfordern</button>
+  </section>
+
+  <section id="server" class="card" style="display:none"></section>
+</main>
+
+<footer class="site">
+  <div class="container">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div>© 2025 Rinnenheld – Frankfurt am Main</div>
+      <div><a href="#" style="color:#cfe0ff">Impressum</a> · <a href="#" style="color:#cfe0ff">Datenschutz</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const RULES = { base_per_meter:6.0, minimum_total:89, surcharge:{ stories:{ "1":0.0,"2":0.25,"3":0.5 }, debris_high:0.2, guard_flat:25, access_hard:0.2 } };
+const drop=document.getElementById('drop'), fileInput=document.getElementById('files'), thumbs=document.getElementById('thumbs');
+const previewEl=document.getElementById('preview'), explainEl=document.getElementById('explain'), serverEl=document.getElementById('server');
+let IMAGES=[];
+function addThumb(f){ const img=document.createElement('img'); img.src=URL.createObjectURL(f); img.onload=()=>URL.revokeObjectURL(img.src); thumbs.appendChild(img); }
+drop.addEventListener('click', ()=> fileInput.click());
+drop.addEventListener('dragover', e=>{e.preventDefault(); drop.style.background='#e6edff'});
+drop.addEventListener('dragleave', ()=> drop.style.background='#eef3ff');
+drop.addEventListener('drop', e=>{ e.preventDefault(); drop.style.background='#eef3ff'; for(const f of e.dataTransfer.files){ if(f.type.startsWith('image/')){ IMAGES.push(f); addThumb(f);} } });
+fileInput.addEventListener('change', e=>{ for(const f of e.target.files){ if(f.type.startsWith('image/')){ IMAGES.push(f); addThumb(f);} } });
+
+['length','stories','debris','guard','access'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('input', calcPreview);
+});
+function calcPreview(){
+  const L = Math.max(4, Math.min(80, parseFloat(document.getElementById('length').value||'0')) || 0);
+  const stories = document.getElementById('stories').value;
+  const debris = document.getElementById('debris').value;
+  const guard = document.getElementById('guard').value === 'ja';
+  const access = document.getElementById('access').value;
+  if(!L){ previewEl.textContent='—'; explainEl.textContent='Bitte Rinnenlänge angeben.'; return; }
+  let price = L * RULES.base_per_meter; let why=[`Grundpreis ${RULES.base_per_meter} €/m × ${L} m`];
+  let st = stories==='3'?3:parseInt(stories,10); price *= (1 + RULES.surcharge.stories[String(st)]); if(st>1) why.push(`+${RULES.surcharge.stories[String(st)]*100}% für ${st} Etagen`);
+  if(debris==='hoch'){ price *= (1+RULES.surcharge.debris_high); why.push(`+${RULES.surcharge.debris_high*100}% für starke Verschmutzung`); }
+  if(guard){ price += RULES.surcharge.guard_flat; why.push(`+${RULES.surcharge.guard_flat} € für Laubschutzgitter`); }
+  if(access==='schwer'){ price *= (1+RULES.surcharge.access_hard); why.push(`+${RULES.surcharge.access_hard*100)}% für erschwerte Zugänglichkeit`); }
+  price = Math.max(price, RULES.minimum_total); price = Math.ceil(price/5)*5;
+  previewEl.textContent = `${price.toFixed(0)} € (Richtwert)`; explainEl.textContent = why.join('; ');
+}
+calcPreview();
+
+document.getElementById('submit').addEventListener('click', async ()=>{
+  if(IMAGES.length===0){ alert('Bitte mindestens ein Foto hochladen.'); return; }
+  if(!document.getElementById('length').value){ alert('Bitte Rinnenlänge eingeben.'); return; }
+  const fd = new FormData();
+  IMAGES.forEach((f,i)=> fd.append('image'+i, f));
+  ['zip','email','length','stories','debris','guard','access'].forEach(id=>{
+    let v=document.getElementById(id).value;
+    if(id==='guard'){ v = v==='ja'?'ja':'nein'; }
+    if(id==='stories'){ v = parseInt(v,10); }
+    if(id==='length'){ fd.append('length_m', v); return; }
+    fd.append(id, v);
+  });
+  const res = await fetch('/api/quote', { method:'POST', body: fd });
+  const data = await res.json();
+  serverEl.style.display='block';
+  serverEl.innerHTML = `<h2>Dein Angebot</h2>
+    <p><span class="badge">${data.features.confidence ? 'KI + Daten' : 'Datenbasiert'}</span></p>
+    <p style="font-size:24px;font-weight:800">${data.price_eur} €</p>
+    <p>${data.reasoning}</p>`;
+});
+</script>
+</body>
+</html>

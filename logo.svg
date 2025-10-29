@@ -1,0 +1,19 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F3C88"/>
+      <stop offset="1" stop-color="#1F3C88"/>
+    </linearGradient>
+  </defs>
+  <!-- Roof line -->
+  <path d="M10 30 L60 10 L110 30" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Gutter -->
+  <path d="M18 34 H102 a6 6 0 0 1 0 12 H18 a6 6 0 0 1 0 -12 Z" fill="#1F3C88"/>
+  <!-- Shield -->
+  <path d="M150 12 l20 0 a2 2 0 0 1 2 2 v18 c0 10 -9 16 -22 20 c-13 -4 -22 -10 -22 -20 V14 a2 2 0 0 1 2 -2 Z" fill="#FFD500" stroke="#1F3C88" stroke-width="3"/>
+  <!-- Drop -->
+  <path d="M160 38 c0 6 5 10 10 10 s10 -4 10 -10 c0 -8 -10 -16 -10 -16 s-10 8 -10 16" fill="#1F3C88"/>
+  <!-- Wordmark -->
+  <text x="10" y="58" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="20" fill="#1F3C88">Rinnenheld</text>
+</svg>

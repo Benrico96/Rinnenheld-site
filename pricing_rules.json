@@ -1,0 +1,14 @@
+{
+  "base_per_meter": 6.0,
+  "minimum_total": 89,
+  "surcharge": {
+    "stories": {
+      "1": 0.0,
+      "2": 0.25,
+      "3": 0.5
+    },
+    "debris_high": 0.2,
+    "guard_flat": 25,
+    "access_hard": 0.2
+  }
+}
